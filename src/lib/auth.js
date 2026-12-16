@@ -37,6 +37,14 @@ export async function logoutUser() {
   if (error) throw error
 }
 
+export async function checkAdminAccess() {
+  const { data, error } = await supabase.rpc('is_admin')
+
+  if (error) throw error
+
+  return data === true
+}
+
 // Get current user
 export async function getCurrentUser() {
   const { data, error } = await supabase.auth.getUser()
@@ -48,9 +56,19 @@ export async function getCurrentUser() {
 
 // Password reset
 export async function resetPassword(email) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin
+  const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/reset-password`
   })
 
   if (error) throw error
+
+  return data
+}
+
+export async function updatePassword(password) {
+  const { data, error } = await supabase.auth.updateUser({ password })
+
+  if (error) throw error
+
+  return data
 }
