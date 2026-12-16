@@ -1,118 +1,155 @@
 
 import { Link } from 'react-router-dom'
 import { Trash2, ShoppingBag, Minus, Plus } from 'lucide-react'
+import { toast } from 'sonner'
 import { useCart } from '../context/CartContext'
 
 function Cart() {
   const {
-    cartItems,
+    cart,
+    loading,
     removeFromCart,
     updateQuantity,
-    totalPrice,
-    clearCart
+    total
   } = useCart()
 
+  const handleQuantity = async (id, quantity) => {
+    const result = await updateQuantity(id, quantity)
+
+    if (result.error) {
+      toast.error(result.error)
+    }
+  }
+
+  const handleRemove = async (id) => {
+    const result = await removeFromCart(id)
+
+    if (result.error) {
+      toast.error(result.error)
+    } else {
+      toast.success('Product removed from cart')
+    }
+  }
+
+  if (loading) {
+    return <div className="text-center py-20">Loading cart...</div>
+  }
+
   return (
-    <main className="min-h-screen bg-[#fafaf6] px-6 md:px-16 py-12">
-
-      <div className="max-w-6xl mx-auto">
-
-        <h1 className="text-4xl font-bold text-green-900 mb-10">
+    <main className="min-h-[60vh] bg-[#f7f8f2] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mx-auto max-w-6xl">
+        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-green-700">
+          Your EcoCart
+        </p>
+        <h1 className="mb-8 mt-2 text-3xl font-extrabold tracking-tight text-green-950 sm:text-4xl">
           Your Shopping Cart
         </h1>
 
-        {cartItems.length === 0 ? (
-          <div className="bg-white rounded-2xl p-16 text-center shadow-sm">
-            <ShoppingBag
-              size={55}
-              className="mx-auto text-green-700"
-            />
+        {cart.length === 0 ? (
+          <div className="rounded-3xl border border-slate-100 bg-white px-6 py-16 text-center shadow-sm sm:px-12">
+            <ShoppingBag size={55} className="mx-auto text-green-700" />
 
-            <h2 className="text-2xl font-bold mt-5">
+            <h2 className="mt-5 text-2xl font-extrabold text-green-950">
               Your cart is empty
             </h2>
 
-            <p className="text-gray-500 mt-3">
+            <p className="mt-3 text-slate-600">
               Discover sustainable products and start shopping.
             </p>
 
             <Link
               to="/shop"
-              className="inline-block mt-7 bg-green-700 text-white px-8 py-3 rounded-xl"
+              className="mt-7 inline-flex items-center justify-center rounded-xl bg-green-800 px-7 py-3 font-semibold text-white transition hover:bg-green-950"
             >
               Continue Shopping
             </Link>
           </div>
         ) : (
           <div className="grid lg:grid-cols-3 gap-8">
-
             <div className="lg:col-span-2 space-y-5">
+              {cart.map((item) => {
+                const product = item.products
 
-              {cartItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="bg-white p-5 rounded-2xl flex flex-wrap gap-5 items-center shadow-sm"
-                >
-                  <img
-                    src={item.image_url || '/placeholder.png'}
-                    alt={item.name}
-                    className="w-24 h-24 object-cover rounded-xl"
-                  />
+                if (!product) return null
 
-                  <div className="flex-1">
-                    <h3 className="font-bold text-lg">
-                      {item.name}
-                    </h3>
-
-                    <p className="text-green-700 font-semibold mt-2">
-                      ₹{Number(item.price).toFixed(2)}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={() =>
-                        updateQuantity(item.id, item.quantity - 1)
-                      }
-                      disabled={item.quantity <= 1}
-                      className="p-2 border rounded-lg disabled:opacity-40"
-                    >
-                      <Minus size={16} />
-                    </button>
-
-                    <span>{item.quantity}</span>
-
-                    <button
-                      onClick={() =>
-                        updateQuantity(item.id, item.quantity + 1)
-                      }
-                      className="p-2 border rounded-lg"
-                    >
-                      <Plus size={16} />
-                    </button>
-                  </div>
-
-                  <button
-                    onClick={() => removeFromCart(item.id)}
-                    aria-label={`Remove ${item.name}`}
-                    className="text-red-500 p-2"
+                return (
+                  <div
+                    key={item.id}
+                    className="flex flex-wrap items-center gap-5 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"
                   >
-                    <Trash2 size={20} />
-                  </button>
-                </div>
-              ))}
+                    <img
+                      src={product.image_url || '/product-placeholder.svg'}
+                      alt={product.name}
+                      className="w-24 h-24 object-cover rounded-xl"
+                      onError={event => {
+                        event.currentTarget.onerror = null
+                        event.currentTarget.src = '/product-placeholder.svg'
+                      }}
+                    />
 
+                    <div className="flex-1">
+                      <Link to={`/product/${product.id}`}>
+                        <h3 className="font-bold text-lg hover:text-green-700">
+                          {product.name}
+                        </h3>
+                      </Link>
+
+                      <p className="text-green-700 font-semibold mt-2">
+                        ₹{Number(product.price || 0).toFixed(2)}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleQuantity(item.id, item.quantity - 1)
+                        }
+                        disabled={item.quantity <= 1}
+                        className="p-2 border rounded-lg disabled:opacity-40"
+                        aria-label="Decrease quantity"
+                      >
+                        <Minus size={16} />
+                      </button>
+
+                      <span className="font-semibold">
+                        {item.quantity}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleQuantity(item.id, item.quantity + 1)
+                        }
+                        disabled={item.quantity >= product.stock}
+                        className="p-2 border rounded-lg disabled:opacity-40"
+                        aria-label="Increase quantity"
+                      >
+                        <Plus size={16} />
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(item.id)}
+                      aria-label={`Remove ${product.name}`}
+                      className="text-red-500 p-2 hover:bg-red-50 rounded-lg"
+                    >
+                      <Trash2 size={20} />
+                    </button>
+                  </div>
+                )
+              })}
             </div>
 
-            <div className="bg-white rounded-2xl p-7 shadow-sm h-fit">
-
+            <div className="h-fit rounded-2xl border border-slate-100 bg-white p-6 shadow-sm lg:sticky lg:top-28">
               <h2 className="text-2xl font-bold mb-6">
                 Order Summary
               </h2>
 
               <div className="flex justify-between mb-4">
                 <span>Subtotal</span>
-                <span>₹{totalPrice.toFixed(2)}</span>
+                <span>₹{total.toFixed(2)}</span>
               </div>
 
               <div className="flex justify-between mb-4 text-gray-500">
@@ -125,29 +162,26 @@ function Cart() {
               <div className="flex justify-between font-bold text-xl">
                 <span>Total</span>
                 <span className="text-green-700">
-                  ₹{totalPrice.toFixed(2)}
+                  ₹{total.toFixed(2)}
                 </span>
               </div>
 
-              <button
-                disabled
-                className="w-full mt-7 bg-green-700 text-white py-4 rounded-xl font-semibold opacity-60 cursor-not-allowed"
+              <Link
+                to="/checkout"
+                className="mt-7 block w-full rounded-xl bg-green-800 py-4 text-center font-bold text-white transition hover:bg-green-950"
               >
-                Checkout Coming Soon
-              </button>
+                Proceed to Checkout
+              </Link>
 
-              <button
-                onClick={clearCart}
-                className="w-full mt-3 border border-red-300 text-red-600 py-3 rounded-xl"
+              <Link
+                to="/shop"
+                className="block text-center mt-4 text-green-700 hover:underline"
               >
-                Clear Cart
-              </button>
-
+                Continue Shopping
+              </Link>
             </div>
-
           </div>
         )}
-
       </div>
     </main>
   )
