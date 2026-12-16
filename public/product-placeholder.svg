@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <rect width="640" height="480" fill="#F0FDF4"/>
+  <circle cx="320" cy="226" r="92" fill="#DCFCE7"/>
+  <path d="M373 153c-72 3-122 27-128 75-4 31 18 53 45 50 50-4 79-70 83-125Z" fill="#15803D"/>
+  <path d="M277 294c21-38 51-67 96-95" stroke="#166534" stroke-linecap="round" stroke-width="9"/>
+  <text x="320" y="376" fill="#166534" font-family="Arial, sans-serif" font-size="24" text-anchor="middle">A greener everyday</text>
+</svg>
